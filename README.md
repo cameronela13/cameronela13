@@ -61,7 +61,7 @@ flowchart LR
 
 ## GradCafe Admissions, Scrape to Model
 
-*Johns Hopkins, Modern Software Concepts in Python · [Repository](https://github.com/cela-jh/jhu_software_concepts) · [Docs](https://cela-jh-jhu-software-concepts.readthedocs.io/en/latest/)*
+*Johns Hopkins, Modern Software Concepts in Python · Private course repository · [Docs](https://cela-jh-jhu-software-concepts.readthedocs.io/en/latest/)*
 
 ![Portfolio projects page](assets/jhu-software-concepts/projects-page.png)
 
