@@ -7,7 +7,7 @@ I build internal tools and data pipelines end to end, from the database schema t
 **Featured projects**
 
 - [Law Firm Referral Tracker](#law-firm-referral-tracker) is a role-based web app that tracks client referrals and the compliance documents each one needs.
-- [GradCafe Admissions, Scrape to Model](#gradcafe-admissions-scrape-to-model) carries one dataset through scraping, SQL, testing, security, Docker, AWS, clustering, MLOps, and two predictive models.
+- [Modern Software Concepts Portfolio](#modern-software-concepts-portfolio) is a Flask site presenting 13 modules that carry one GradCafe admissions dataset from scraping to a fine-tuned language model.
 
 ---
 
@@ -19,7 +19,7 @@ I build internal tools and data pipelines end to end, from the database schema t
 
 | Login | Dashboard | Referral Card
 |---|---|---|
-| ![Login](assets/referral-tracker/login.png) | ![Dashboard](assets/referral-tracker/dashboard.png) | ![Referral card](assets/referral-tracker/referral-card.png) |
+| ![Login](assets/referral-tracker/login.png) | ![Dashboard](assets/referral-tracker/dashboard.png) | ![Referral card](assets/referral-tracker/card.png) |
 
 ### Problem
 
@@ -57,54 +57,82 @@ flowchart LR
 
 ---
 
-## GradCafe Admissions, Scrape to Model
+## Modern Software Concepts Portfolio
 
-*Johns Hopkins, Modern Software Concepts in Python · Private course repository · [Docs](https://cela-jh-jhu-software-concepts.readthedocs.io/en/latest/)*
+*Johns Hopkins, Modern Software Concepts in Python · Flask, Jinja, Pytest · Private course repository · [Docs](https://cela-jh-jhu-software-concepts.readthedocs.io/en/latest/)*
 
-![Portfolio projects page](assets/jhu-software-concepts/projects-page.png)
-
-| Portfolio home | Contact page |
-|---|---|
-| ![Home](assets/jhu-software-concepts/home.png) | ![Contact](assets/jhu-software-concepts/contact.png) |
+![Portfolio projects page](assets/jhu-software-concepts/projects.png)
 
 ### Problem
 
-GradCafe hosts tens of thousands of self-reported graduate admissions results, but the data is messy free text behind Cloudflare. Program and university names are spelled dozens of ways, GPAs and GRE scores use mixed scales, and dates are inconsistent. The course goal was to carry one real dataset through the full lifecycle of production software, from collection to a deployed model, with each stage tested, secured, and documented.
+Over one semester I built 13 assignments in a single repository, each a step in one project. Graduate admissions results scraped from GradCafe move through a database, a web app, tests, security hardening, containers, AWS, analysis, and finally predictive models. Each module stands on its own with its own README and environment, so the repository alone does not show how the pieces connect or what each one taught me.
+
+The portfolio site, which was itself Module 1, solves that. Its Projects page gives every module a card with a title, a short overview, a link to the module's folder, and a sentence on what I learned.
+
+The data problem behind those cards is harder. GradCafe holds tens of thousands of self-reported results behind Cloudflare. Program and university names are spelled dozens of ways, GPAs and GRE scores mix scales, and decision dates arrive as loose text. The semester's job was to turn that into something queryable, trustworthy, and predictive.
 
 ### Architecture
 
+**Portfolio site**
+
 ```mermaid
 flowchart LR
-    A[GradCafe] -->|Selenium scraper<br/>+ local LLM cleanup| B[(JSON, 40,008 results)]
+    J[(projects.json<br/>repo URL + 13 entries)] --> L[load_projects<br/>validate, build links, sort]
+    L --> R["/projects route<br/>core Blueprint"]
+    R --> T[Jinja templates<br/>base.html + projects.html]
+    T --> P[One card per module]
+    X[Pytest suite<br/>100% coverage gate] -.-> L
+    X -.-> R
+```
+
+- **Content as data.** Card text lives in `projects.json`, not in HTML. The file stores the repository URL once, and each entry names only its folder, so the GitHub links are built in code and cannot drift.
+- **Validation.** `load_projects()` raises a clear error for a missing file, invalid JSON, or an entry without its module, folder, title, overview, or lesson. A bad edit fails loudly instead of rendering a broken card.
+- **Structure.** Home, Contact, and Projects share one Blueprint with its own templates and static assets. A Jinja base template carries the navigation and layout, and the styling follows the University of Southern California website.
+- **Tests.** Pytest checks the loader's error paths and confirms all 13 cards and links render. `pytest.ini` fails the run below 100% coverage.
+
+**The GradCafe pipeline the cards describe**
+
+```mermaid
+flowchart LR
+    A[GradCafe] -->|Selenium scraper<br/>+ local LLM cleanup| B[(40,008 results)]
     B --> C[(PostgreSQL)]
     C --> D[Flask analysis app<br/>raw SQL + SQLAlchemy]
     D --> E[Docker Compose<br/>web, RabbitMQ worker, Postgres]
     E --> F[AWS: S3, SageMaker, EC2]
-    B --> G[Cleaning and EDA<br/>Pandas, SciPy]
-    G --> H[K-Means on program names<br/>TF-IDF, PCA]
+    B --> G[Cleaning and EDA]
+    G --> H[K-Means on program names]
     H --> I[MLflow / W&B tracking]
     G --> J[Dash dashboard]
     G --> K[NumPy neural net]
-    G --> L[Fine-tuned DistilBERT<br/>Flask prediction page]
+    G --> M[Fine-tuned DistilBERT]
 ```
-
-The repository holds 13 self-contained modules, each with its own README, pinned requirements, and virtual environment. A Flask portfolio site (Module 1) loads every module's summary from a JSON file and renders one block per module, with a link to its folder.
 
 | Stage | Modules | What it adds |
 |---|---|---|
 | Collect | 2 | Selenium scraper that respects robots.txt, deduplicates by URL, and standardizes names with a locally hosted LLM |
-| Store and serve | 3 | PostgreSQL loader with environment-driven config, plus queries in raw SQL and the SQLAlchemy ORM on a Flask page |
-| Test and document | 4 | Pytest suite with markers and fixtures, mocked browsers and subprocesses, and Sphinx on Read the Docs |
-| Secure | 5 | psycopg query composition, a least-privilege database role, Snyk, and a CI pipeline |
-| Deploy | 6, 7 | Docker Compose microservices with a RabbitMQ worker, then an S3 to SageMaker pipeline and EC2 deployment |
+| Store and serve | 3 | PostgreSQL loader and a Flask page that answers admissions questions in raw SQL and the SQLAlchemy ORM |
+| Test and document | 4 | Pytest suite with mocked browsers and subprocesses, and Sphinx on Read the Docs |
+| Secure | 5 | psycopg query composition, a least-privilege database role, Snyk, and CI |
+| Deploy | 6, 7 | Docker Compose microservices with a RabbitMQ worker, then S3, SageMaker, and EC2 |
 | Analyze | 8, 9, 10 | Cleaning and EDA, K-Means clustering of program names, and a Dash research dashboard |
 | Model | 11, 12, 13 | MLflow and W&B tracking, a two-layer NumPy network, and a fine-tuned DistilBERT model |
 
+| Flask + PostgreSQL analysis page (Module 3) | Admissions dashboard (Module 10) | Choosing k for program clusters (Module 9) |
+|---|---|---|
+| ![Analysis page](assets/jhu-software-concepts/analysis-page.png) | ![Dashboard](assets/jhu-software-concepts/dashboard.png) | ![Elbow chart](assets/jhu-software-concepts/elbow.png) |
+
 ### Results
 
-- **Data.** Built a dataset of 40,008 unique admissions results with LLM-standardized program and university names on 40,006 of them. A date-parsing fix recovered 32,979 decision dates that had been empty.
+**Portfolio site**
+
+- All 13 modules render from one JSON file. Adding or editing a module means changing data, not markup.
+- The test suite covers the loader's error handling and every rendered page at 100% coverage.
+
+**GradCafe pipeline**
+
+- **Data.** Built a dataset of 40,008 unique admissions results, 40,006 of them with LLM-standardized program and university names. A date-parsing fix recovered 32,979 decision dates that had been empty.
 - **Quality.** Modules 1, 4, and 5 hold 100% test coverage, with GitHub Actions enforcing it for Modules 4 and 5. Pylint scores were raised to 10.00 without global suppressions.
-- **Security.** Removed raw database errors from HTTP responses, made debug mode opt-in, and set up Snyk scanning that fails the build on unaddressed findings.
+- **Security.** Removed raw database errors from HTTP responses, made debug mode opt-in, and set up Snyk scanning as a CI gate.
+- **Analysis.** The dashboard found that degree type tracks outcomes far more than GPA does. Master's entries were accepted at 73% and PhD entries at about 32%, and acceptance did not rise with GPA for either.
 - **Neural network from scratch.** The NumPy network reached 0.706 test accuracy against a 0.571 majority-class baseline on 32,116 applicants.
 - **Language model.** The fine-tuned DistilBERT model reached 0.782 test accuracy and 0.733 F1. Outcome words in applicant comments were masked (6,247 of 17,804) so the model could not read the label, and validation loss came from a held-out slice of the training data, never the test set.
-- **Clustering.** K-Means with k = 80, chosen by the elbow method, grouped thousands of free-text program names into related fields.
