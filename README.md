@@ -17,15 +17,13 @@ I build internal tools and data pipelines end to end, from the database schema t
 
 > Screenshots below come from a demo instance seeded with fictional staff and clients. Branding has been replaced, and no real client data appears anywhere.
 
-| Login | Dashboard |
-|---|---|
-| ![Login](assets/referral-tracker/login.png) | ![Dashboard](assets/referral-tracker/dashboard.png) |
-| **Referral card** | **Admin: employee management** |
-| ![Referral card](assets/referral-tracker/referral-card.png) | ![Admin](assets/referral-tracker/admin.png) |
+| Login | Dashboard | Referral Card
+|---|---|---|
+| ![Login](assets/referral-tracker/login.png) | ![Dashboard](assets/referral-tracker/dashboard.png) | ![Referral card](assets/referral-tracker/referral-card.png) |
 
 ### Problem
 
-A law firm exchanges client referrals with other firms in both directions and also takes in leads. Each referral has a case manager, may have an attorney, and moves through Pending, Accepted, Settled, or Rejected. Referrals that split fees with another firm need signed paperwork under California Rule of Professional Conduct 1.5.1, plus a referral letter or non-engagement letter depending on the outcome.
+A law firm exchanges client referrals with other firms and also takes in leads. Each referral has a case manager, may have an attorney, and moves through Pending, Accepted, Settled, or Rejected statuses. Referrals that split fees with another firm need signed paperwork under California Rule of Professional Conduct 1.5.1, plus a referral letter or non-engagement letter depending on the outcome.
 
 The firm needed one place to see every referral, to keep staff from viewing cases outside their role, and to catch missing compliance documents before a case moved forward.
 
